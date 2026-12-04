@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>临时停靠 · 扫码挪车</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #f4f6f9; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        .card { background: #fff; width: 100%; max-width: 380px; border-radius: 20px; padding: 36px 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); text-align: center; }
+        .plate { display: inline-block; background: #1677ff; color: #fff; font-size: 24px; font-weight: bold; letter-spacing: 2px; padding: 8px 20px; border-radius: 8px; border: 2px solid #fff; box-shadow: 0 0 0 2px #1677ff; margin-bottom: 20px; }
+        h2 { font-size: 20px; margin-bottom: 8px; color: #111; }
+        p { font-size: 14px; color: #666; line-height: 1.6; margin-bottom: 24px; }
+        .input-box { width: 100%; padding: 14px; font-size: 18px; text-align: center; letter-spacing: 4px; border: 2px solid #e0e4e8; border-radius: 12px; margin-bottom: 16px; outline: none; transition: border-color 0.2s; text-transform: uppercase; }
+        .input-box:focus { border-color: #1677ff; }
+        .btn-call { display: block; width: 100%; background: #07c160; color: #fff; border: none; font-size: 18px; font-weight: bold; padding: 16px; border-radius: 12px; box-shadow: 0 6px 16px rgba(7, 193, 96, 0.3); cursor: pointer; }
+        .btn-call:active { transform: scale(0.98); }
+        .error { color: #ff4d4f; font-size: 13px; margin-top: 12px; display: none; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="plate">扫码挪车 · ****</div>
+        <h2>临时停靠，请多关照</h2>
+        <p>为防止恶意骚扰，请输入眼前车辆的<strong>车牌后四位</strong>验证呼叫</p>
+        
+        <input type="text" id="code" class="input-box" placeholder="输入车牌后4位" maxlength="4">
+        <button class="btn-call" onclick="unlockAndCall()">📞 验证并呼叫车主</button>
+        <div id="err" class="error">车牌后四位不匹配，请核对后重试</div>
+    </div>
+
+    <script>
+        const CARS_DATA = {
+            'F236': [119, 7, 10, 2, 113, 6, 3, 4, 117, 10, 10],
+            'J076': [123, 5, 14, 2, 125, 4, 7, 4, 121, 8, 14]
+        };
+
+        function unlockAndCall() {
+            const key = document.getElementById('code').value.trim().toUpperCase();
+            const errTip = document.getElementById('err');
+            const cipher = CARS_DATA[key];
+            
+            if (!cipher) {
+                errTip.style.display = 'block';
+                return;
+            }
+
+            let phone = '';
+            for (let i = 0; i < cipher.length; i++) {
+                phone += String.fromCharCode(cipher[i] ^ key.charCodeAt(i % key.length));
+            }
+
+            if (/^1[3-9]\d{9}$/.test(phone)) {
+                errTip.style.display = 'none';
+                window.location.href = 'tel:' + phone;
+            } else {
+                errTip.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>
